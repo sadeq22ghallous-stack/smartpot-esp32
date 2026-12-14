@@ -132,7 +132,6 @@
   "bleNoReading": "Geçerli ölçüm alınamadı",
   "bleNoPump": "Bu donanımda pompa tanımlı değil",
   "sensorReadFailed": "Ölçüm alınamadı. Bağlantıyı kontrol edip tekrar deneyin.",
-  "blePacketInfo": "2 saniyede bir ölçüm • Paket #{sequence} • ADC {adc}",
   "bleSensors": "DHT22 · BH1750 · Kapasitif toprak nemi",
   "connectEsp32": "ESP32’ye bağlan",
   "stop": "Durdur",
@@ -140,8 +139,14 @@
   "missingSensorData": "Sensör verisi eksik • bağlantıları ve kalibrasyonu kontrol edin.",
   "sensorUnavailable": "Sensör verisi yok",
   "monitoringOnly": "Yalnızca sensör izleme • Bu donanımda pompa/röle tanımlı değil. Sulama kontrolü kapalı.",
-  "sessionHistory": "{connection} • Bu oturumun kayıtları",
   "historyWaiting": "Grafik için en az iki geçerli ölçüm bekleniyor.",
   "plantDisplayName": "Sukulent",
-  "plantCommonName": "Çamaşır tahtası sukulenti"
+  "plantCommonName": "Çamaşır tahtası sukulenti",
+  "bleLiveInfo": "Ölçümler 2 saniyede bir güncellenir",
+  "bleHint": "Saksının açık ve yakında olduğundan emin olun.",
+  "bleDiagnostics": "Paket #{sequence} • ADC {adc}",
+  "lastPacket": "Son paket",
+  "historyStorageNote": "Ölçümler bu telefonda 7 gün saklanır.",
+  "offlineCareHint": "Beklerken bakım rehberine göz atabilirsiniz.",
+  "demoConnection": "Demo modu • sahte veri"
 }

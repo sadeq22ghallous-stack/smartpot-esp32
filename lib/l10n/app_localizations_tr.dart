@@ -468,11 +468,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Ölçüm alınamadı. Bağlantıyı kontrol edip tekrar deneyin.';
 
   @override
-  String blePacketInfo(String sequence, String adc) {
-    return '2 saniyede bir ölçüm • Paket #$sequence • ADC $adc';
-  }
-
-  @override
   String get bleSensors => 'DHT22 · BH1750 · Kapasitif toprak nemi';
 
   @override
@@ -497,11 +492,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Yalnızca sensör izleme • Bu donanımda pompa/röle tanımlı değil. Sulama kontrolü kapalı.';
 
   @override
-  String sessionHistory(String connection) {
-    return '$connection • Bu oturumun kayıtları';
-  }
-
-  @override
   String get historyWaiting =>
       'Grafik için en az iki geçerli ölçüm bekleniyor.';
 
@@ -510,4 +500,27 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get plantCommonName => 'Çamaşır tahtası sukulenti';
+
+  @override
+  String get bleLiveInfo => 'Ölçümler 2 saniyede bir güncellenir';
+
+  @override
+  String get bleHint => 'Saksının açık ve yakında olduğundan emin olun.';
+
+  @override
+  String bleDiagnostics(String sequence, String adc) {
+    return 'Paket #$sequence • ADC $adc';
+  }
+
+  @override
+  String get lastPacket => 'Son paket';
+
+  @override
+  String get historyStorageNote => 'Ölçümler bu telefonda 7 gün saklanır.';
+
+  @override
+  String get offlineCareHint => 'Beklerken bakım rehberine göz atabilirsiniz.';
+
+  @override
+  String get demoConnection => 'Demo modu • sahte veri';
 }

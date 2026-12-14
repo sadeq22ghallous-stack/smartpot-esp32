@@ -1,10 +1,13 @@
 import '../data/esp32_smart_pot_repository.dart';
+import '../data/mock_smart_pot_repository.dart';
 import '../l10n/app_localizations.dart';
 
 /// Resolve text at render time so language changes preserve the BLE session.
 class PotText {
   static String connection(AppLocalizations l10n, PotConnection? connection) =>
-      status(l10n, connection?.status ?? PotStatus.disconnected);
+      demoMode
+      ? l10n.demoConnection
+      : status(l10n, connection?.status ?? PotStatus.disconnected);
 
   static String error(AppLocalizations l10n, Object error) =>
       error is PotException

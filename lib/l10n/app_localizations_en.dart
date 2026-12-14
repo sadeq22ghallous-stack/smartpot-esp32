@@ -472,11 +472,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not read sensors. Check the connection and try again.';
 
   @override
-  String blePacketInfo(String sequence, String adc) {
-    return 'Readings every 2 seconds • Packet #$sequence • ADC $adc';
-  }
-
-  @override
   String get bleSensors => 'DHT22 · BH1750 · Capacitive soil moisture';
 
   @override
@@ -500,11 +495,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sensor monitoring only • No pump/relay is configured. Watering controls are disabled.';
 
   @override
-  String sessionHistory(String connection) {
-    return '$connection • Records from this session';
-  }
-
-  @override
   String get historyWaiting =>
       'Waiting for at least two valid readings to draw the chart.';
 
@@ -513,4 +503,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plantCommonName => 'Fairy washboard';
+
+  @override
+  String get bleLiveInfo => 'New readings every 2 seconds';
+
+  @override
+  String get bleHint => 'Make sure the pot is switched on and nearby.';
+
+  @override
+  String bleDiagnostics(String sequence, String adc) {
+    return 'Packet #$sequence • ADC $adc';
+  }
+
+  @override
+  String get lastPacket => 'Last packet';
+
+  @override
+  String get historyStorageNote =>
+      'Readings are kept on this phone for 7 days.';
+
+  @override
+  String get offlineCareHint =>
+      'While you wait, take a look at the care guide.';
+
+  @override
+  String get demoConnection => 'Demo mode • simulated data';
 }

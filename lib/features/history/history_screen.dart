@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../../core/formatters.dart';
 import '../../core/plant_profile.dart';
 import '../../core/theme/app_theme.dart';
+import '../../data/esp32_smart_pot_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/sensor_reading.dart';
 import '../../models/watering_event.dart';
@@ -31,13 +32,9 @@ class HistoryScreen extends ConsumerWidget {
     final selection = ref.watch(historySelectionProvider);
     final notifier = ref.read(historySelectionProvider.notifier);
     final history = ref.watch(historyProvider(selection.range));
-    final log = ref
-        .watch(wateringLogProvider)
-        .when(
-          data: (log) => log,
-          loading: () => const <WateringEvent>[],
-          error: (_, _) => const <WateringEvent>[],
-        );
+    // `.value` keeps the last log while the stream reloads, so the list does
+    // not blink empty.
+    final log = ref.watch(wateringLogProvider).value ?? const <WateringEvent>[];
 
     return Scaffold(
       appBar: AppBar(
@@ -55,14 +52,15 @@ class HistoryScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
           children: [
+            _ConnectionStatus(
+              connection: ref.watch(connectionProvider).asData?.value,
+            ),
             Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(top: 4, bottom: 12),
               child: Text(
-                l10n.sessionHistory(
-                  PotText.connection(
-                    l10n,
-                    ref.watch(connectionProvider).asData?.value,
-                  ),
+                l10n.historyStorageNote,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
@@ -82,26 +80,27 @@ class HistoryScreen extends ConsumerWidget {
               onSelectionChanged: (s) => notifier.setRange(s.first),
             ),
             const SizedBox(height: 12),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (final m in Metric.values)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        showCheckmark: false,
-                        avatar: Icon(m.icon, size: 18),
-                        label: Text(m.label(l10n)),
-                        selected: selection.metric == m,
-                        onSelected: (_) => notifier.setMetric(m),
-                      ),
-                    ),
-                ],
-              ),
+            // Wrap, not a horizontal scroller: every metric stays visible and
+            // chips that do not fit move to the next line.
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final m in Metric.values)
+                  ChoiceChip(
+                    showCheckmark: false,
+                    avatar: Icon(m.icon, size: 18),
+                    label: Text(m.label(l10n)),
+                    selected: selection.metric == m,
+                    onSelected: (_) => notifier.setMetric(m),
+                  ),
+              ],
             ),
             const SizedBox(height: 12),
+            // historyProvider re-fetches on every live reading; keep showing
+            // the previous chart meanwhile instead of flashing a spinner.
             history.when(
+              skipLoadingOnReload: true,
               loading: () => const SizedBox(
                 height: 300,
                 child: Center(child: CircularProgressIndicator()),
@@ -173,6 +172,11 @@ class _ChartSection extends StatelessWidget {
     }
 
     final values = [for (final r in readings) r.valueOf(metric)];
+    // The chart only draws waterings inside the plotted window, so the
+    // legend entry is shown only when at least one marker is visible.
+    final showWateringLegend =
+        metric == Metric.soilMoisture &&
+        waterings.any((w) => !w.time.isBefore(readings.first.time));
     final minV = values.reduce(min);
     final maxV = values.reduce(max);
     final avg = values.reduce((a, b) => a + b) / values.length;
@@ -202,9 +206,9 @@ class _ChartSection extends StatelessWidget {
                           .withValues(alpha: 0.35),
                       label: l10n.idealBand,
                     ),
-                    if (metric == Metric.soilMoisture)
+                    if (showWateringLegend)
                       _Legend(
-                        color: AppTheme.waterBlue,
+                        color: AppTheme.waterBlue.withValues(alpha: 0.7),
                         label: l10n.wateringMarker,
                         dashed: true,
                       ),
@@ -418,6 +422,54 @@ double _niceStep(double rough) {
   return 10 * magnitude;
 }
 
+/// Connection state on its own line; problems are coloured so they are not
+/// read as part of the page description.
+class _ConnectionStatus extends StatelessWidget {
+  const _ConnectionStatus({required this.connection});
+
+  final PotConnection? connection;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final live = connection?.live ?? false;
+    final failed = switch (connection?.status) {
+      PotStatus.connectionFailed ||
+      PotStatus.connectionLost ||
+      PotStatus.dataError ||
+      PotStatus.invalidPacket ||
+      PotStatus.invalidValues => true,
+      _ => false,
+    };
+    final color = live
+        ? theme.colorScheme.primary
+        : failed
+        ? theme.colorScheme.error
+        : Colors.orange.shade800;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          live ? Icons.bluetooth_connected : Icons.bluetooth_disabled,
+          size: 18,
+          color: color,
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            PotText.connection(l10n, connection),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: live ? null : color,
+              fontWeight: live ? null : FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _Legend extends StatelessWidget {
   const _Legend({
     required this.color,
@@ -434,14 +486,29 @@ class _Legend extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: dashed ? 3 : 14,
-          height: dashed ? 14 : 10,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(3),
+        if (dashed)
+          // Same look as the chart's watering marker: a thin dashed
+          // vertical line, so it is not mistaken for the data line.
+          SizedBox(
+            width: 14,
+            height: 14,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                for (var i = 0; i < 3; i++)
+                  Container(width: 1.5, height: 3.5, color: color),
+              ],
+            ),
+          )
+        else
+          Container(
+            width: 14,
+            height: 10,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(3),
+            ),
           ),
-        ),
         const SizedBox(width: 6),
         Text(label, style: Theme.of(context).textTheme.labelSmall),
       ],

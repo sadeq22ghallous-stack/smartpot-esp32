@@ -1,3 +1,4 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,6 +28,7 @@ class _SilentNotifications implements NotificationService {
 Future<MockSmartPotRepository> _pumpApp(
   WidgetTester tester, {
   String language = 'tr',
+  Duration latency = Duration.zero,
 }) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
@@ -37,7 +39,7 @@ Future<MockSmartPotRepository> _pumpApp(
   final repo = MockSmartPotRepository(
     tickInterval: null,
     pumpDuration: const Duration(milliseconds: 200),
-    latency: Duration.zero,
+    latency: latency,
   );
 
   await tester.pumpWidget(
@@ -115,5 +117,31 @@ void main() {
     expect(find.text('My Smart Pot'), findsOneWidget);
     expect(find.text('Soil moisture'), findsOneWidget);
     expect(find.text('Succulent plant'), findsOneWidget);
+  });
+
+  testWidgets('history keeps the chart while live readings arrive', (
+    tester,
+  ) async {
+    const latency = Duration(milliseconds: 300);
+    final repo = await _pumpApp(tester, latency: latency);
+
+    await tester.tap(find.text('Geçmiş'));
+    await tester.pump();
+    await tester.pump(latency);
+    await tester.pump();
+    expect(find.byType(LineChart), findsOneWidget);
+
+    // A new reading makes historyProvider re-fetch; while that fetch is
+    // pending the previous chart must stay instead of a spinner.
+    final tick = repo.refresh();
+    await tester.pump(latency);
+    await tick;
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(LineChart), findsOneWidget);
+
+    await tester.pump(latency);
+    await tester.pump();
+    expect(find.byType(LineChart), findsOneWidget);
   });
 }

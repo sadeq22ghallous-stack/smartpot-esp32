@@ -10,7 +10,8 @@ import '../home/widgets/connection_card.dart';
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
-  static const appVersion = '1.0.0';
+  // Keep in sync with `version:` in pubspec.yaml.
+  static const appVersion = '1.1.0';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -18,6 +19,7 @@ class SettingsScreen extends ConsumerWidget {
     final fmt = Fmt.of(context);
     final settings = ref.watch(settingsProvider);
     final notifier = ref.read(settingsProvider.notifier);
+    final connection = ref.watch(connectionProvider).asData?.value;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
@@ -140,13 +142,24 @@ class SettingsScreen extends ConsumerWidget {
               ListTile(
                 leading: const Icon(Icons.wifi_tethering),
                 title: Text(l10n.connection),
-                subtitle: Text(
-                  PotText.connection(
-                    l10n,
-                    ref.watch(connectionProvider).asData?.value,
+                subtitle: Text(PotText.connection(l10n, connection)),
+              ),
+              ListTile(
+                leading: const Icon(Icons.sensors),
+                title: Text(l10n.sensorsTitle),
+                subtitle: Text(l10n.bleSensors),
+              ),
+              if (connection?.sequence != null)
+                ListTile(
+                  leading: const Icon(Icons.memory),
+                  title: Text(l10n.lastPacket),
+                  subtitle: Text(
+                    l10n.bleDiagnostics(
+                      '${connection!.sequence}',
+                      '${connection.soilRaw}',
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
           _Section(

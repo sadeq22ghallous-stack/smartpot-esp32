@@ -7,6 +7,7 @@ import '../core/alert_text.dart';
 import '../core/formatters.dart';
 import '../core/plant_profile.dart';
 import '../data/esp32_smart_pot_repository.dart';
+import '../data/mock_smart_pot_repository.dart';
 import '../data/smart_pot_repository.dart';
 import '../l10n/app_localizations.dart';
 import '../models/app_alert.dart';
@@ -22,7 +23,9 @@ export 'settings.dart';
 
 /// Real ESP32 BLE readings; tests may override this provider.
 final repositoryProvider = Provider<SmartPotRepository>((ref) {
-  final repo = Esp32SmartPotRepository();
+  final SmartPotRepository repo = demoMode
+      ? MockSmartPotRepository()
+      : Esp32SmartPotRepository(prefs: ref.watch(sharedPreferencesProvider));
   ref.onDispose(repo.dispose);
   ref.listen<AppSettings>(
     settingsProvider,

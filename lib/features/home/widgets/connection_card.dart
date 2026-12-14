@@ -38,11 +38,9 @@ class ConnectionCard extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Text(
-              state.live
-                  ? l10n.blePacketInfo('${state.sequence}', '${state.soilRaw}')
-                  : l10n.bleSensors,
-            ),
+            // Plain-language hint; sensor models and packet details live in
+            // Settings → Device.
+            Text(state.live ? l10n.bleLiveInfo : l10n.bleHint),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,

@@ -1,6 +1,10 @@
 # SmartPot ESP32 — v1.1.0
 
-A Flutter app that monitors temperature, air humidity, light, and soil moisture using the ESP32's built-in Bluetooth Low Energy connection. Turkish and English are supported. Neither the app nor the firmware includes a simulation mode; no sample readings are shown before a sensor connection is established.
+A Flutter app that monitors temperature, air humidity, light, and soil moisture using the ESP32's built-in Bluetooth Low Energy connection. Turkish and English are supported. Release builds never show sample readings: nothing is displayed until a sensor connection is established. For development without hardware (e.g. the iOS Simulator, which has no Bluetooth), an opt-in demo build uses a simulated pot and is clearly labelled “Demo mode • simulated data”:
+
+```
+flutter run --dart-define=DEMO=true
+```
 
 ## APK installation
 

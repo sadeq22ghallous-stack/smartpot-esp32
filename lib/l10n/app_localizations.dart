@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -78,7 +78,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,7 +87,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -887,12 +890,6 @@ abstract class AppLocalizations {
   /// **'Could not read sensors. Check the connection and try again.'**
   String get sensorReadFailed;
 
-  /// No description provided for @blePacketInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'Readings every 2 seconds • Packet #{sequence} • ADC {adc}'**
-  String blePacketInfo(String sequence, String adc);
-
   /// No description provided for @bleSensors.
   ///
   /// In en, this message translates to:
@@ -935,12 +932,6 @@ abstract class AppLocalizations {
   /// **'Sensor monitoring only • No pump/relay is configured. Watering controls are disabled.'**
   String get monitoringOnly;
 
-  /// No description provided for @sessionHistory.
-  ///
-  /// In en, this message translates to:
-  /// **'{connection} • Records from this session'**
-  String sessionHistory(String connection);
-
   /// No description provided for @historyWaiting.
   ///
   /// In en, this message translates to:
@@ -958,6 +949,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fairy washboard'**
   String get plantCommonName;
+
+  /// No description provided for @bleLiveInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'New readings every 2 seconds'**
+  String get bleLiveInfo;
+
+  /// No description provided for @bleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Make sure the pot is switched on and nearby.'**
+  String get bleHint;
+
+  /// No description provided for @bleDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Packet #{sequence} • ADC {adc}'**
+  String bleDiagnostics(String sequence, String adc);
+
+  /// No description provided for @lastPacket.
+  ///
+  /// In en, this message translates to:
+  /// **'Last packet'**
+  String get lastPacket;
+
+  /// No description provided for @historyStorageNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Readings are kept on this phone for 7 days.'**
+  String get historyStorageNote;
+
+  /// No description provided for @offlineCareHint.
+  ///
+  /// In en, this message translates to:
+  /// **'While you wait, take a look at the care guide.'**
+  String get offlineCareHint;
+
+  /// No description provided for @demoConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo mode • simulated data'**
+  String get demoConnection;
 }
 
 class _AppLocalizationsDelegate

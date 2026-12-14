@@ -42,11 +42,9 @@ class HomeScreen extends ConsumerWidget {
           ),
           Expanded(
             child: readingAsync.when(
-              loading: () => Center(
-                child: Text(
-                  l10n.waitingSensorData,
-                  textAlign: TextAlign.center,
-                ),
+              loading: () => ListView(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                children: const [_OfflinePlantCard()],
               ),
               error: (e, _) => Center(child: Text(PotText.error(l10n, e))),
               data: (reading) => RefreshIndicator(
@@ -169,9 +167,7 @@ class _PlantCard extends ConsumerWidget {
                     ),
                   ),
                   Text(
-                    l10n.lastUpdated(
-                      Fmt.of(context).timeWithSeconds(reading.time),
-                    ),
+                    l10n.lastUpdated(Fmt.of(context).time(reading.time)),
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -212,6 +208,67 @@ class _PlantCard extends ConsumerWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Shown before the first reading arrives, so the screen is not empty: the
+/// plant itself, what the app is waiting for, and a way to the care guide.
+class _OfflinePlantCard extends ConsumerWidget {
+  const _OfflinePlantCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
+        child: Column(
+          children: [
+            const SizedBox(
+              height: 170,
+              child: PlantIllustration(animate: false),
+            ),
+            Text(
+              l10n.plantDisplayName,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              myPlant.species,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontStyle: FontStyle.italic,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              l10n.waitingSensorData,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.offlineCareHint,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () => ref
+                  .read(shellTabProvider.notifier)
+                  .select(ShellTabNotifier.care),
+              icon: const Icon(Icons.spa_outlined),
+              label: Text(l10n.careTitle),
+            ),
+          ],
         ),
       ),
     );

@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/sensor_reading.dart';
 import '../models/watering_event.dart';
@@ -45,7 +47,20 @@ class PotConnection {
 
 /// Receives real measurements from the ESP32 BLE peripheral.
 class Esp32SmartPotRepository implements SmartPotRepository {
-  Esp32SmartPotRepository();
+  /// With [prefs], readings sampled every [archiveInterval] are kept on the
+  /// phone for [archiveLength], so the 7-day chart survives app restarts.
+  Esp32SmartPotRepository({this.prefs}) {
+    _loadArchive();
+  }
+
+  static const archiveKey = 'history.archive.v1';
+  static const archiveInterval = Duration(minutes: 5);
+  static const archiveLength = Duration(days: 7);
+
+  final SharedPreferences? prefs;
+
+  /// Down-sampled readings from earlier sessions and this one, oldest first.
+  final _archive = <SensorReading>[];
 
   final _readings = StreamController<SensorReading>.broadcast();
   final _states = StreamController<PotConnection>.broadcast();
@@ -90,6 +105,7 @@ class Esp32SmartPotRepository implements SmartPotRepository {
       _history.add(packet.reading);
       // Bounded in-memory session history: maximum 24 h at a 2 s cadence.
       if (_history.length > 43200) _history.removeAt(0);
+      _archiveReading(packet.reading);
       _readings.add(packet.reading);
       _status(
         PotConnection(
@@ -235,10 +251,69 @@ class Esp32SmartPotRepository implements SmartPotRepository {
 
   @override
   Stream<List<WateringEvent>> watchWateringLog() => Stream.value(const []);
+
+  /// Saved readings before this session, then this session's full-rate
+  /// readings.
   @override
   Future<List<SensorReading>> fetchHistory(Duration range) async {
     final cutoff = DateTime.now().subtract(range);
-    return _history.where((r) => !r.time.isBefore(cutoff)).toList();
+    final sessionStart = _history.isEmpty ? null : _history.first.time;
+    return [
+      for (final r in _archive)
+        if (!r.time.isBefore(cutoff) &&
+            (sessionStart == null || r.time.isBefore(sessionStart)))
+          r,
+      for (final r in _history)
+        if (!r.time.isBefore(cutoff)) r,
+    ];
+  }
+
+  void _loadArchive() {
+    final raw = prefs?.getString(archiveKey);
+    if (raw == null) return;
+    try {
+      final cutoff = DateTime.now().subtract(archiveLength);
+      for (final row in jsonDecode(raw) as List<dynamic>) {
+        final v = row as List<dynamic>;
+        // A missing sensor value is stored as null (JSON has no NaN).
+        double d(int i) => (v[i] as num?)?.toDouble() ?? double.nan;
+        final r = SensorReading(
+          time: DateTime.fromMillisecondsSinceEpoch((v[0] as num).toInt()),
+          soilMoisture: d(1),
+          temperature: d(2),
+          light: d(3),
+          humidity: d(4),
+        );
+        if (!r.time.isBefore(cutoff)) _archive.add(r);
+      }
+    } catch (_) {
+      _archive.clear(); // Corrupt or old format: start over.
+    }
+  }
+
+  void _archiveReading(SensorReading r) {
+    if (_archive.isNotEmpty &&
+        r.time.difference(_archive.last.time) < archiveInterval) {
+      return;
+    }
+    _archive.add(r);
+    final cutoff = r.time.subtract(archiveLength);
+    _archive.removeWhere((a) => a.time.isBefore(cutoff));
+    final prefs = this.prefs;
+    if (prefs == null) return;
+    unawaited(
+      prefs.setString(
+        archiveKey,
+        jsonEncode([
+          for (final a in _archive)
+            [
+              a.time.millisecondsSinceEpoch,
+              for (final m in Metric.values)
+                a.valueOf(m).isFinite ? a.valueOf(m) : null,
+            ],
+        ]),
+      ),
+    );
   }
 
   @override

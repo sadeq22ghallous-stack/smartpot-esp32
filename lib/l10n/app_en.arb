@@ -251,7 +251,6 @@
   "bleNoReading": "No valid reading received",
   "bleNoPump": "No pump is configured for this hardware",
   "sensorReadFailed": "Could not read sensors. Check the connection and try again.",
-  "blePacketInfo": "Readings every 2 seconds • Packet #{sequence} • ADC {adc}",
   "bleSensors": "DHT22 · BH1750 · Capacitive soil moisture",
   "connectEsp32": "Connect to ESP32",
   "stop": "Stop",
@@ -259,11 +258,16 @@
   "missingSensorData": "Sensor data is missing • check connections and calibration.",
   "sensorUnavailable": "No sensor data",
   "monitoringOnly": "Sensor monitoring only • No pump/relay is configured. Watering controls are disabled.",
-  "sessionHistory": "{connection} • Records from this session",
   "historyWaiting": "Waiting for at least two valid readings to draw the chart.",
   "plantDisplayName": "Succulent plant",
   "plantCommonName": "Fairy washboard",
-  "@blePacketInfo": {
+  "bleLiveInfo": "New readings every 2 seconds",
+  "bleHint": "Make sure the pot is switched on and nearby.",
+  "bleDiagnostics": "Packet #{sequence} • ADC {adc}",
+  "lastPacket": "Last packet",
+  "historyStorageNote": "Readings are kept on this phone for 7 days.",
+  "offlineCareHint": "While you wait, take a look at the care guide.",
+  "@bleDiagnostics": {
     "placeholders": {
       "sequence": {
         "type": "String"
@@ -273,11 +277,5 @@
       }
     }
   },
-  "@sessionHistory": {
-    "placeholders": {
-      "connection": {
-        "type": "String"
-      }
-    }
-  }
+  "demoConnection": "Demo mode • simulated data"
 }
